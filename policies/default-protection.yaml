@@ -1,10 +1,11 @@
 # Veil's built-in policy for text leaving your systems, such as a prompt sent to an
 # external AI model. Credentials and Ghana Card PINs block the request outright, phone
-# numbers are masked so a person can still recognise them, and everything else Veil finds
-# is replaced with a typed placeholder.
+# numbers become numbered placeholders, so none of their digits leave and the caller can
+# restore them in a reply, and everything else Veil finds is replaced with a typed
+# placeholder.
 version: 1
 name: default-protection
-revision: "2026-11-04"
+revision: "2026-12-07"
 on_failure: closed
 default_action: redact
 
@@ -19,7 +20,7 @@ rules:
       entity_types: [GH_GHANA_CARD_PIN]
     action: block
 
-  - id: mask-phone-numbers
+  - id: tokenize-phone-numbers
     match:
       entity_types: [GH_MOBILE_NUMBER, GH_LANDLINE_NUMBER]
-    action: mask
+    action: tokenize

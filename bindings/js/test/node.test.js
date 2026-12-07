@@ -21,20 +21,33 @@ default_action: tokenize
 rules: []
 `;
 
+// Masked numbers keep their last digits, so each call's answer can be told from the others.
+const MASK = `
+version: 1
+name: internal-notes
+revision: "1"
+default_action: redact
+rules:
+  - id: mask-phone-numbers
+    match:
+      entity_types: [GH_MOBILE_NUMBER]
+    action: mask
+`;
+
 describe("Veil in Node", () => {
   let veil;
   before(async () => {
     veil = await Veil.load({ country: "GH" });
   });
 
-  it("masks phone numbers and redacts the rest under the default policy", async () => {
+  it("tokenises phone numbers and redacts the rest under the default policy", async () => {
     const out = await veil.protect("Please call 024 123 4567 or write to ama@example.com");
-    assert.equal(out.text, "Please call 024 *** 4567 or write to [EMAIL_ADDRESS]");
+    assert.equal(out.text, "Please call [GH_MOBILE_NUMBER_1] or write to [EMAIL_ADDRESS]");
     assert.equal(out.blocked, false);
     assert.deepEqual(
       out.decisions.map((d) => [d.entityType, d.action]),
       [
-        ["GH_MOBILE_NUMBER", "MASK"],
+        ["GH_MOBILE_NUMBER", "TOKENIZE"],
         ["EMAIL_ADDRESS", "REDACT"],
       ],
     );
@@ -106,7 +119,8 @@ describe("Veil in Node", () => {
 
   it("serves many calls at once without mixing them up", async () => {
     const texts = Array.from({ length: 64 }, (_, i) => `Call 024 123 45${String(i).padStart(2, "0")}`);
-    const outputs = await Promise.all(texts.map(async (t) => (await veil.protect(t)).text));
+    const masking = await Veil.load({ country: "GH", policyYaml: MASK });
+    const outputs = await Promise.all(texts.map(async (t) => (await masking.protect(t)).text));
     assert.deepEqual(outputs, texts.map((_, i) => `Call 024 *** 45${String(i).padStart(2, "0")}`));
   });
 

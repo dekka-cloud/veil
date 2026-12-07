@@ -5,7 +5,7 @@
 //!
 //! let veil = Veil::builder().country("gh").build().unwrap();
 //! let out = veil.protect("Please call 024 123 4567", &PolicyContext::default()).unwrap();
-//! assert_eq!(out.protected.output.as_deref(), Some("Please call 024 *** 4567"));
+//! assert_eq!(out.protected.output.as_deref(), Some("Please call [GH_MOBILE_NUMBER_1]"));
 //! ```
 //!
 //! The builder loads country packs and a policy (`default-protection` unless you choose

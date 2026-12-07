@@ -48,10 +48,10 @@ fn builtin_policies_parse() {
 }
 
 #[test]
-fn the_default_policy_masks_phones_blocks_cards_and_redacts_the_rest() {
+fn the_default_policy_tokenises_phones_blocks_cards_and_redacts_the_rest() {
     let p = Policy::builtin("default-protection").unwrap();
     let ctx = PolicyContext::default();
-    assert_eq!(p.decide(&phone(0, 12), &ctx).0, Action::Mask);
+    assert_eq!(p.decide(&phone(0, 12), &ctx).0, Action::Tokenize);
     assert_eq!(p.decide(&key(0, 20), &ctx).0, Action::Block);
     let card = Finding::new(
         EntityType::GH_GHANA_CARD_PIN,

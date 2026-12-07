@@ -42,6 +42,8 @@ rules:
 
 Tokenisation is stateless. The library returns the placeholders and their values in an in-memory restore map, so a caller such as an AI gateway can put real values back into a model's reply. The map is never serialised, its debug output hides the values, and it should be dropped when the request ends. Tokenised text is pseudonymised, not anonymised, and remains personal data.
 
+A masked value keeps some of its digits, and a phone number masked as `024 *** 4567` leaves only a thousand numbers it could be, so masked text remains personal data as well. Masking suits text that someone inside your organisation reads and needs to recognise, while text that leaves your systems is better served by `redact` or `tokenize`, which keep none of the value.
+
 ## Matching
 
 Every condition in a `match` must hold. A list condition holds when any of its values does.
@@ -88,7 +90,7 @@ A rules-only fallback is never reported as a complete scan.
 
 ## Built-in policies
 
-`default-protection` blocks credentials and Ghana Card PINs, masks phone numbers and redacts everything else. It is in [`policies/default-protection.yaml`](../policies/default-protection.yaml), with test cases beside it.
+`default-protection` blocks credentials and Ghana Card PINs, tokenises phone numbers and redacts everything else. It is in [`policies/default-protection.yaml`](../policies/default-protection.yaml), with test cases beside it.
 
 ## Checking a policy
 

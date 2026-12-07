@@ -3,7 +3,7 @@ anywhere it shouldn't, such as a prompt on its way to an AI model.
 
 >>> from dekka_veil import Veil
 >>> Veil().protect("Please call 024 123 4567").text
-'Please call 024 *** 4567'
+'Please call [GH_MOBILE_NUMBER_1]'
 """
 
 from ._core import Veil, builtin_policies, countries, entities, validate_policy

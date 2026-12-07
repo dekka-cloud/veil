@@ -7,7 +7,7 @@ from dekka_veil import Veil
 
 veil = Veil(country="GH")
 veil.protect("Please call 024 123 4567 or write to ama@example.com").text
-# 'Please call 024 *** 4567 or write to [EMAIL_ADDRESS]'
+# 'Please call [GH_MOBILE_NUMBER_1] or write to [EMAIL_ADDRESS]'
 ```
 
 ```js
@@ -15,7 +15,7 @@ import { Veil } from "dekka-veil";
 
 const veil = await Veil.load({ country: "GH" });
 (await veil.protect("Please call 024 123 4567 or write to ama@example.com")).text;
-// 'Please call 024 *** 4567 or write to [EMAIL_ADDRESS]'
+// 'Please call [GH_MOBILE_NUMBER_1] or write to [EMAIL_ADDRESS]'
 ```
 
 Install it with `pip install dekka-veil` or `npm install dekka-veil`. The Python library supports Python 3.10 and later, and the npm package supports Node.js 20 and later and current browsers.
@@ -33,7 +33,7 @@ Every finding says what it is, where it is, how sure Veil is, and how strongly i
 
 ## Policies
 
-A policy decides what happens to each kind of detail. The built-in `default-protection` blocks credentials and Ghana Card PINs, masks phone numbers so a person can still recognise them, and replaces everything else with a typed placeholder.
+A policy decides what happens to each kind of detail. The built-in `default-protection` blocks credentials and Ghana Card PINs, replaces phone numbers with numbered placeholders that you can restore in a reply, and replaces everything else with a typed placeholder.
 
 | Action | What it does |
 | --- | --- |

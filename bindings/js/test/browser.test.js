@@ -13,6 +13,19 @@ import * as node from "../lib/node.js";
 const wasm = readFileSync(new URL("../wasm/pkg/veil_wasm_bg.wasm", import.meta.url));
 const TINY = new URL("../../../crates/veil-inference/tests/fixtures/tiny/", import.meta.url);
 
+// Masked numbers keep their last digits, so each call's answer can be told from the others.
+const MASK = `
+version: 1
+name: internal-notes
+revision: "1"
+default_action: redact
+rules:
+  - id: mask-phone-numbers
+    match:
+      entity_types: [GH_MOBILE_NUMBER]
+    action: mask
+`;
+
 describe("Veil in the browser build", () => {
   let server;
   let modelUrl;
@@ -35,7 +48,7 @@ describe("Veil in the browser build", () => {
   it("protects text with the rules alone", async () => {
     const veil = await browser.Veil.load({ country: "GH", wasm });
     const out = await veil.protect("Please call 024 123 4567 or write to ama@example.com");
-    assert.equal(out.text, "Please call 024 *** 4567 or write to [EMAIL_ADDRESS]");
+    assert.equal(out.text, "Please call [GH_MOBILE_NUMBER_1] or write to [EMAIL_ADDRESS]");
     assert.equal(out.profile, "rules");
   });
 
@@ -76,7 +89,7 @@ describe("Veil in the browser build", () => {
   });
 
   it("keeps concurrent calls on one instance apart", async () => {
-    const veil = await browser.Veil.load({ wasm, modelUrl, cache: false });
+    const veil = await browser.Veil.load({ wasm, modelUrl, cache: false, policyYaml: MASK });
     const texts = Array.from({ length: 20 }, (_, i) => `call Ama Mensah on 024 123 45${String(i).padStart(2, "0")}`);
     const outputs = await Promise.all(texts.map(async (t) => (await veil.protect(t)).text));
     assert.deepEqual(
