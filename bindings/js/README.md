@@ -11,7 +11,7 @@ import { Veil } from "dekka-veil";
 
 const veil = await Veil.load({ country: "GH" });
 const out = await veil.protect("Please call 024 123 4567 or write to ama@example.com");
-out.text;        // 'Please call 024 *** 4567 or write to [EMAIL_ADDRESS]'
+out.text;        // 'Please call [GH_MOBILE_NUMBER_1] or write to [EMAIL_ADDRESS]'
 out.decisions;   // what was found, where, and what the policy did with it
 ```
 
@@ -46,7 +46,7 @@ To serve the model from your own host, pass `modelUrl` with a base URL that hold
 
 ## Policies
 
-`default-protection` blocks credentials and Ghana Card PINs, masks phone numbers and redacts everything else. Pass your own policy written in YAML as `policyYaml`.
+`default-protection` blocks credentials and Ghana Card PINs, tokenises phone numbers and redacts everything else. Pass your own policy written in YAML as `policyYaml`.
 
 ```js
 const veil = await Veil.load({ policyYaml: supportDeskPolicy });   // a policy that tokenises

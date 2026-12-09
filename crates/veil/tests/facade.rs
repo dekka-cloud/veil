@@ -29,7 +29,7 @@ fn protect_uses_default_protection() {
         .unwrap();
     assert_eq!(
         out.protected.output.as_deref(),
-        Some("Email [EMAIL_ADDRESS] or call 024 *** 4567")
+        Some("Email [EMAIL_ADDRESS] or call [GH_MOBILE_NUMBER_1]")
     );
     assert!(out.scanned && !out.protected.blocked);
     assert_eq!(

@@ -11,7 +11,7 @@ from dekka_veil import Veil
 
 veil = Veil(country="GH")
 out = veil.protect("Please call 024 123 4567 or write to ama@example.com")
-out.text        # 'Please call 024 *** 4567 or write to [EMAIL_ADDRESS]'
+out.text        # 'Please call [GH_MOBILE_NUMBER_1] or write to [EMAIL_ADDRESS]'
 out.decisions   # what was found, where, and what the policy did with it
 ```
 
@@ -40,7 +40,7 @@ The first use downloads [veil-ner-nano](https://huggingface.co/dekka-cloud/veil-
 
 ## Policies
 
-`default-protection` blocks credentials and Ghana Card PINs, masks phone numbers and redacts everything else. Write your own in YAML and pass it as `policy=Path("policy.yaml")` or `policy_yaml="..."`.
+`default-protection` blocks credentials and Ghana Card PINs, tokenises phone numbers and redacts everything else. Write your own in YAML and pass it as `policy=Path("policy.yaml")` or `policy_yaml="..."`.
 
 ```python
 from pathlib import Path

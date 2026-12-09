@@ -20,18 +20,31 @@ default_action: tokenize
 rules: []
 """
 
+# Masked numbers keep their last digits, so each call's answer can be told from the others.
+MASK = """
+version: 1
+name: internal-notes
+revision: "1"
+default_action: redact
+rules:
+  - id: mask-phone-numbers
+    match:
+      entity_types: [GH_MOBILE_NUMBER]
+    action: mask
+"""
+
 
 @pytest.fixture(scope="module")
 def veil() -> Veil:
     return Veil(country="GH")
 
 
-def test_the_default_policy_masks_phone_numbers_and_redacts_the_rest(veil: Veil) -> None:
+def test_the_default_policy_tokenises_phone_numbers_and_redacts_the_rest(veil: Veil) -> None:
     out = veil.protect("Please call 024 123 4567 or write to ama@example.com")
-    assert out.text == "Please call 024 *** 4567 or write to [EMAIL_ADDRESS]"
+    assert out.text == "Please call [GH_MOBILE_NUMBER_1] or write to [EMAIL_ADDRESS]"
     assert not out.blocked
     assert [(d.entity_type, d.action) for d in out.decisions] == [
-        ("GH_MOBILE_NUMBER", "MASK"),
+        ("GH_MOBILE_NUMBER", "TOKENIZE"),
         ("EMAIL_ADDRESS", "REDACT"),
     ]
     assert out.policy.startswith("default-protection@")
@@ -130,7 +143,8 @@ def test_a_missing_model_directory_is_an_error(tmp_path: Path) -> None:
         Veil(model=tmp_path / "missing")
 
 
-def test_one_veil_serves_many_threads_at_once(veil: Veil) -> None:
+def test_one_veil_serves_many_threads_at_once() -> None:
+    veil = Veil(country="GH", policy_yaml=MASK)
     texts = [f"Call 024 123 45{i:02d}" for i in range(64)]
     with ThreadPoolExecutor(max_workers=8) as pool:
         outputs = list(pool.map(lambda t: veil.protect(t).text, texts))
